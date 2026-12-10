@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+:root {
+  --nx-bg: #10140f;
+  --nx-panel: rgba(18, 22, 17, 0.86);
+  --nx-border: rgba(240, 234, 216, 0.14);
+  --nx-ink: #f0ead8;
+  --nx-ink-dim: rgba(240, 234, 216, 0.55);
+  --nx-accent: #e0b354;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--nx-bg);
+  color: var(--nx-ink);
+  font-family: var(--font-geist-sans), system-ui, "PingFang SC", "Microsoft YaHei",
+    sans-serif;
+}
+
+/* thin scrollbars for panels */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(240, 234, 216, 0.22) transparent;
+}
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(240, 234, 216, 0.22);
+  border-radius: 3px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* glass panel */
+.nx-panel {
+  background: var(--nx-panel);
+  border: 1px solid var(--nx-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 12px;
+}
+
+.nx-chip {
+  border: 1px solid var(--nx-border);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 11px;
+  line-height: 18px;
+  color: var(--nx-ink-dim);
+  user-select: none;
+}
+
+.nx-tab-active {
+  color: var(--nx-ink);
+  border-color: rgba(224, 179, 84, 0.5);
+  background: rgba(224, 179, 84, 0.1);
+}
+
+.nx-btn {
+  border: 1px solid var(--nx-border);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--nx-ink-dim);
+  transition: all 0.15s ease;
+  user-select: none;
+  cursor: pointer;
+}
+.nx-btn:hover {
+  color: var(--nx-ink);
+  border-color: rgba(240, 234, 216, 0.35);
+}
+.nx-btn-active {
+  color: #10140f;
+  background: var(--nx-accent);
+  border-color: var(--nx-accent);
+}
+
+/* event ticker fade */
+@keyframes nx-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.nx-fade {
+  animation: nx-fade-in 0.35s ease;
+}
+
+/* range input styling */
+input[type='range'] {
+  accent-color: var(--nx-accent);
+}

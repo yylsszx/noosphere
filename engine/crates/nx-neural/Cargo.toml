@@ -1,0 +1,9 @@
+[package]
+name = "nx-neural"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Real learning systems: MLP with backprop, Adam, policy gradient RL, EXP3 bandits."
+
+[dependencies]
+nx-core = { path = "../nx-core" }

@@ -1,0 +1,17 @@
+[package]
+name = "nx-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "The Engine assembly and its flat C ABI for wasm32-unknown-unknown."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+nx-core = { path = "../nx-core" }
+nx-neural = { path = "../nx-neural" }
+nx-world = { path = "../nx-world" }
+nx-agents = { path = "../nx-agents" }
+nx-society = { path = "../nx-society" }
+nx-emergence = { path = "../nx-emergence" }

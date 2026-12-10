@@ -1,0 +1,65 @@
+name: Engine CI + Cloudflare Pages Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  engine-tests:
+    name: Engine tests (incl. gradient checks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: engine
+      - name: Test engine
+        working-directory: engine
+        run: cargo test --workspace
+      - name: Build wasm
+        working-directory: engine
+        run: cargo build --target wasm32-unknown-unknown --release -p nx-wasm
+      - name: Upload wasm artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: engine-wasm
+          path: engine/target/wasm32-unknown-unknown/release/nx_wasm.wasm
+          retention-days: 3
+
+  deploy:
+    name: Build static site + deploy Cloudflare Pages
+    runs-on: ubuntu-latest
+    needs: engine-tests
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: actions/download-artifact@v4
+        with:
+          name: engine-wasm
+          path: engine/target/wasm32-unknown-unknown/release/
+      - name: Sync wasm into public
+        run: |
+          mkdir -p public/wasm
+          cp engine/target/wasm32-unknown-unknown/release/nx_wasm.wasm public/wasm/engine.wasm
+      - name: Install deps
+        run: npm ci
+      - name: Static build
+        run: npm run build:static
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy out --project-name=noosphere --branch=main
+      - name: Comment deploy info
+        run: echo "Deployed to https://noosphere.pages.dev"

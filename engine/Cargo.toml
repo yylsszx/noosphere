@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/nx-core",
+    "crates/nx-neural",
+    "crates/nx-world",
+    "crates/nx-agents",
+    "crates/nx-society",
+    "crates/nx-emergence",
+    "crates/nx-wasm",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+# authors inherited per crate
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true

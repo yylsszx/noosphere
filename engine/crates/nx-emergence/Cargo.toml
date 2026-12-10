@@ -1,0 +1,12 @@
+[package]
+name = "nx-emergence"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Chronicle, statistics, the global Noosphere meta-network and super-civilization stage detection."
+
+[dependencies]
+nx-core = { path = "../nx-core" }
+nx-neural = { path = "../nx-neural" }
+nx-world = { path = "../nx-world" }
+nx-society = { path = "../nx-society" }

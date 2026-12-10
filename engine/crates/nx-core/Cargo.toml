@@ -1,0 +1,8 @@
+[package]
+name = "nx-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Deterministic foundations: RNG, noise, spatial hash, JSON writer, ring buffers."
+
+[dependencies]

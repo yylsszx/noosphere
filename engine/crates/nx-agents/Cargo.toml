@@ -1,0 +1,11 @@
+[package]
+name = "nx-agents"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Individual humans: needs, EXP3 online learning, actions, life cycle, inheritance."
+
+[dependencies]
+nx-core = { path = "../nx-core" }
+nx-neural = { path = "../nx-neural" }
+nx-world = { path = "../nx-world" }
