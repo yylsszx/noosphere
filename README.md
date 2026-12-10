@@ -2,7 +2,9 @@
 
 **NOOSPHERE — A pure-emergence multi-civilization super-civilization research engine.**
 
-[English](#english) · [在线演示](#) · [架构](docs/ARCHITECTURE.md) · [ABI 契约](docs/ABI.md) · [许可](LICENSE)
+**在线体验**: https://noosphere-2ei.pages.dev （Cloudflare Pages，push 即自动部署）
+
+[架构](docs/ARCHITECTURE.md) · [ABI 契约](docs/ABI.md) · [许可](LICENSE)
 
 > 从部落到超级文明，没有一行剧本。每一个聚落、每一场战争、每一次国策转变，
 > 都从个体行为中**自下而上涌现**；每一层学习都是**真实的梯度学习**，可验证、可审计。
