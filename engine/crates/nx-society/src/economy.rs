@@ -23,7 +23,7 @@ pub fn update(
     soc: &mut Society,
     rng: &mut Rng,
     tick: u64,
-    war_fronts: &[(i16, f32, f32)], // (civ_a, x, y) fronts of ACTIVE wars
+    war_fronts: &[(i16, i16, f32, f32)],
     combat_deaths: &[(i16, f32)],   // deaths per civ from agent combat
     events: &mut dyn FnMut(EconomyEvent),
 ) {
@@ -261,7 +261,7 @@ fn diplomacy(
     soc: &mut Society,
     rng: &mut Rng,
     tick: u64,
-    war_fronts: &[(i16, f32, f32)],
+    war_fronts: &[(i16, i16, f32, f32)],
     combat_deaths: &[(i16, f32)],
     events: &mut dyn FnMut(EconomyEvent),
 ) {
@@ -304,8 +304,8 @@ fn diplomacy(
                 if rng.chance(battle_chance) {
                     let front = war_fronts
                         .iter()
-                        .find(|(c, _, _)| *c == a as i16 || *c == b as i16)
-                        .map(|(_, x, y)| (*x, *y))
+                        .find(|front| front.0 == a as i16 && front.1 == b as i16)
+                        .map(|front| (front.2, front.3))
                         .unwrap_or((128.0, 128.0));
                     let luck = rng.f01();
                     let power_ratio = (power_a + 1.0) / (power_a + power_b + 2.0);
@@ -314,6 +314,12 @@ fn diplomacy(
                     soc.civs[a].total_battles += 1;
                     soc.civs[b].total_battles += 1;
                     let loser = if a_wins { b } else { a };
+                    let barracks = soc.civs[loser].capital
+                        .and_then(|id| soc.settlements.get(id as usize))
+                        .filter(|city| city.alive)
+                        .map_or(0, |city| city.buildings.barracks);
+                    let stride = 0.04 / (1.0 + barracks as f32 * 0.25);
+                    rel.advance = (rel.advance + if a_wins { stride } else { -stride }).clamp(-0.5, 0.5);
                     soc.civs[loser].war_deaths += deaths;
                     soc.civs[loser].war_weary = (soc.civs[loser].war_weary + 0.05).min(1.0);
                     events(EconomyEvent {
@@ -340,6 +346,7 @@ fn diplomacy(
                 if exhausted && rng.chance(0.25) {
                     rel.state = 1;
                     rel.war_exhaustion = 0.0;
+                    rel.advance = 0.0;
                     soc.civs[a].war_weary *= 0.4;
                     soc.civs[b].war_weary *= 0.4;
                     events(EconomyEvent {

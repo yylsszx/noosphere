@@ -3,6 +3,27 @@
 use nx_wasm::engine::Engine;
 
 #[test]
+fn simultaneous_fronts_are_independent() {
+    let mut engine = (0..32).map(|seed| Engine::new(seed, 8, 3000))
+        .find(|world| world.society.civs.len() >= 3).unwrap();
+    for enemy in 3..engine.society.civs.len() {
+        engine.society.relation_mut(0, enemy as i16).state = 2;
+    }
+    engine.society.relation_mut(0, 1).state = 0;
+    engine.society.relation_mut(0, 2).state = 0;
+    engine.step(1);
+    let before = engine.war_fronts[0].clone();
+    assert_eq!(before.len(), 2);
+    engine.society.relation_mut(0, 1).advance = 0.25;
+    engine.step(1);
+    assert_ne!(before[0], engine.war_fronts[0][0]);
+    assert_eq!(before[1], engine.war_fronts[0][1]);
+    engine.society.relation_mut(0, 1).state = 2;
+    engine.step(1);
+    assert_eq!(engine.war_fronts[0], vec![before[1]]);
+}
+
+#[test]
 fn engine_runs_and_produces_history() {
     let mut e = Engine::new(42, 5, 3000);
     e.step(2400); // 2400 ticks

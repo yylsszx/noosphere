@@ -277,7 +277,7 @@ impl Agent {
             }
             5 => {
                 // fight: toward the civ's war front
-                if let Some((fx, fy)) = ctx.war_front(self.civ) {
+                if let Some((fx, fy)) = ctx.war_front(self.civ, self.id) {
                     self.set_target(
                         fx + rng.range(-4.0, 4.0),
                         fy + rng.range(-4.0, 4.0),

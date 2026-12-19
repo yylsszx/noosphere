@@ -80,7 +80,7 @@ pub struct Engine {
     hash: SpatialHash,
     pub set_pos: Vec<f32>,
     pub trade_partner: Vec<i32>,
-    pub war_fronts: Vec<f32>,
+    pub war_fronts: Vec<Vec<(i16, f32, f32)>>,
     pub migration: Vec<f32>,
     pub tech_ctx: Vec<TechCtx>,
     pub damage_queue: Vec<Damage>,
@@ -216,9 +216,8 @@ impl Engine {
             self.trade_partner
                 .push(if s.trade_degree > 0.5 { s.id as i32 } else { -1 });
         }
-        // war fronts: midpoint between capitals of warring pairs
-        self.war_fronts.clear();
-        self.war_fronts.resize(nc * 2, f32::NAN);
+        self.war_fronts.resize_with(nc, Vec::new);
+        self.war_fronts.iter_mut().for_each(Vec::clear);
         let n = soc.civs.len();
         for a in 0..n {
             for b in (a + 1)..n {
@@ -227,11 +226,11 @@ impl Engine {
                     let pa = soc.civs[a].capital.and_then(|i| soc.settlements.get(i as usize));
                     let pb = soc.civs[b].capital.and_then(|i| soc.settlements.get(i as usize));
                     if let (Some(pa), Some(pb)) = (pa, pb) {
-                        let (mx, my) = ((pa.x + pb.x) * 0.5, (pa.y + pb.y) * 0.5);
-                        self.war_fronts[a * 2] = mx;
-                        self.war_fronts[a * 2 + 1] = my;
-                        self.war_fronts[b * 2] = mx;
-                        self.war_fronts[b * 2 + 1] = my;
+                        let fraction = 0.5 + rel.advance;
+                        let mx = pa.x + (pb.x - pa.x) * fraction;
+                        let my = pa.y + (pb.y - pa.y) * fraction;
+                        self.war_fronts[a].push((b as i16, mx, my));
+                        self.war_fronts[b].push((a as i16, mx, my));
                     }
                 }
             }
@@ -290,7 +289,7 @@ impl Engine {
         {
             let set_pos: &[f32] = &self.set_pos;
             let trade_partner: &[i32] = &self.trade_partner;
-            let war_fronts: &[f32] = &self.war_fronts;
+            let war_fronts = &self.war_fronts;
             let migration: &[f32] = &self.migration;
             let tech: &[TechCtx] = &self.tech_ctx;
             let snap: &[f32] = &self.snap;
@@ -400,13 +399,12 @@ impl Engine {
     }
 
     fn update_society(&mut self) {
-        // fronts of active wars (civ, x, y)
-        let mut fronts: Vec<(i16, f32, f32)> = Vec::new();
-        for a in 0..self.society.civs.len() {
-            let x = self.war_fronts[a * 2];
-            let y = self.war_fronts[a * 2 + 1];
-            if x.is_finite() {
-                fronts.push((a as i16, x, y));
+        let mut fronts = Vec::new();
+        for (index, targets) in self.war_fronts.iter().enumerate() {
+            for &(enemy, x, y) in targets {
+                if (index as i16) < enemy {
+                    fronts.push((index as i16, enemy, x, y));
+                }
             }
         }
         let combat_deaths: Vec<(i16, f32)> = self

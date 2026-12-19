@@ -35,8 +35,7 @@ pub struct SocietyCtx<'a> {
     pub set_pos: &'a [f32],
     /// Trade partner settlement index per settlement (-1 = none)
     pub trade_partner: &'a [i32],
-    /// War front position per civ, 2 floats (NaN = no front)
-    pub war_fronts: &'a [f32],
+    pub war_fronts: &'a [Vec<(i16, f32, f32)>],
     /// Migration beacon per civ, 2 floats (NaN = none)
     pub migration: &'a [f32],
     /// Tech modifiers per civ
@@ -77,17 +76,11 @@ impl<'a> SocietyCtx<'a> {
         self.settlement_pos(p as i16)
     }
 
-    pub fn war_front(&self, civ: i16) -> Option<(f32, f32)> {
-        let i = civ as usize;
-        if civ < 0 || i * 2 + 1 >= self.war_fronts.len() {
-            return None;
-        }
-        let (x, y) = (self.war_fronts[i * 2], self.war_fronts[i * 2 + 1]);
-        if x.is_finite() {
-            Some((x, y))
-        } else {
-            None
-        }
+    pub fn war_front(&self, civ: i16, id: u32) -> Option<(f32, f32)> {
+        let fronts = self.war_fronts.get(civ as usize)?;
+        let index = (id as usize).checked_rem(fronts.len())?;
+        let (_, x, y) = fronts[index];
+        Some((x, y))
     }
 
     pub fn migration_target(&self, civ: i16) -> Option<(f32, f32)> {

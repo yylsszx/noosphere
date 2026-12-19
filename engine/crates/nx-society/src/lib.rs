@@ -46,6 +46,7 @@ pub struct Relation {
     /// Trust in [-1, 1]; decays with friction, grows with trade.
     pub trust: f32,
     pub war_exhaustion: f32,
+    pub advance: f32,
     pub war_started: u64,
 }
 
@@ -55,6 +56,7 @@ impl Relation {
             state: 2,
             trust: 0.0,
             war_exhaustion: 0.0,
+            advance: 0.0,
             war_started: 0,
         }
     }
@@ -96,8 +98,15 @@ impl Society {
     /// Add a relation row for a new civ.
     pub fn expand_relations(&mut self) {
         let n = self.civs.len();
-        self.relations
-            .resize(n * n, Relation { state: 2, trust: 0.0, war_exhaustion: 0.0, war_started: 0 });
+        let previous = std::mem::take(&mut self.relations);
+        let width = previous.len().isqrt();
+        self.relations.resize(n * n, Relation {
+            state: 2, trust: 0.0, war_exhaustion: 0.0, advance: 0.0, war_started: 0,
+        });
+        for row in 0..width {
+            self.relations[row * n..row * n + width]
+                .copy_from_slice(&previous[row * width..(row + 1) * width]);
+        }
     }
 
     /// Seed the world with founding civilizations: bands settling at fertile
